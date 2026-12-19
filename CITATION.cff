@@ -1,29 +1,32 @@
+# Generated from https://github.com/soodoku/soodoku.github.io/blob/main/research/catalog.json
+# Edit the catalog, not this file.
 cff-version: 1.2.0
-message: "If you use this repository or the associated article, please cite it using the metadata below."
-title: "A Measurement Gap? Effect of Survey Instrument and Scoring on the Partisan Knowledge Gap (materials)"
-type: software
+message: If you use these materials, please cite the paper.
+title: "Replication materials for: A Measurement Gap? Effect of Survey Instrument and Scoring on the Partisan Knowledge Gap"
 authors:
-  - family-names: Shen
-    given-names: Lucas
-  - family-names: Sood
-    given-names: Gaurav
-  - family-names: Weitzel
-    given-names: Daniel
-
+  - given-names: "Lucas"
+    family-names: "Shen"
+  - given-names: "Gaurav"
+    family-names: "Sood"
+  - given-names: "Daniel"
+    family-names: "Weitzel"
+repository-code: "https://github.com/finite-sample/know_pgap_format"
+url: "https://gsood.com/research/a-measurement-gap-effect-of-the-survey-instrument-and-scoring-on-the-partisan-knowledge-gap/"
 preferred-citation:
   type: article
   title: "A Measurement Gap? Effect of Survey Instrument and Scoring on the Partisan Knowledge Gap"
   authors:
-    - family-names: Shen
-      given-names: Lucas
-    - family-names: Sood
-      given-names: Gaurav
-    - family-names: Weitzel
-      given-names: Daniel
+    - given-names: "Lucas"
+      family-names: "Shen"
+    - given-names: "Gaurav"
+      family-names: "Sood"
+    - given-names: "Daniel"
+      family-names: "Weitzel"
   journal: "Public Opinion Quarterly"
+  volume: "89"
+  issue: "3"
+  start: "812"
+  end: "836"
   year: 2025
-  month: 11
-  pages: "nfaf044"
   doi: "10.1093/poq/nfaf044"
   url: "https://doi.org/10.1093/poq/nfaf044"
-  issn: "1537-5331"
