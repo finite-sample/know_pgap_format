@@ -6,8 +6,9 @@ PYTHON ?= python3
 study2: # Regenerate the YouGov and Texas Lyceum tables (Tables 3–5)
 	$(PYTHON) scripts/py/study2.py
 
-check-study2: # Refit all eight models and compare the checked-in tables
+check-study2: # Check the published models and Texas news-source sensitivity
 	$(PYTHON) scripts/py/study2.py --check
+	$(PYTHON) -B -m unittest discover -s scripts/py -p test_study2.py
 
 ms: # Compile the local author draft from the checked-in exhibits
 	cd ms && latexmk -pdf -interaction=nonstopmode -halt-on-error partisan_gap.tex

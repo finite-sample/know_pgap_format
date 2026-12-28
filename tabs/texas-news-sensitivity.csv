@@ -1,0 +1,9 @@
+Outcome,Cue comparison,News source,Respondents,Gap change (points),HC3 SE (points),p
+Unemployment,Neutral vs Republican,Linear,752,7.4363,8.4016,0.3764
+Unemployment,Democratic vs Republican,Linear,752,21.5685,8.2254,0.0089
+Unemployment,Neutral vs Republican,Categorical,752,7.4110,8.5599,0.3869
+Unemployment,Democratic vs Republican,Categorical,752,21.8153,8.4029,0.0096
+Taxes,Obama vs neutral,Linear,752,13.3027,9.3191,0.1539
+Taxes,Obama with guess prompt vs neutral,Linear,752,-3.6655,9.1076,0.6875
+Taxes,Obama vs neutral,Categorical,752,14.5700,9.3836,0.1209
+Taxes,Obama with guess prompt vs neutral,Categorical,752,-3.3765,9.1411,0.7120

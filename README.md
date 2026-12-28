@@ -22,7 +22,7 @@ make study2
 make ms
 ```
 
-`make check-study2` refits all eight models and checks the TeX tables without writing files. `make study2` regenerates the fragments. `make ms` compiles the [local author draft](ms/partisan_gap.pdf) from the saved exhibits with `latexmk` and pdfLaTeX. The [Python replication](scripts/py/study2.py) follows the [YouGov](scripts/Stata/survey-exp/reg-table.do) and [Texas Lyceum](scripts/Stata/tx-lyceum/reg-table.do) Stata models, including HC3 standard errors and two-sided t tests.
+`make check-study2` refits the eight published models, checks the TeX tables and tests the Texas news-source comparison. `make study2` regenerates the fragments and comparison CSV. `make ms` compiles the [local author draft](ms/partisan_gap.pdf) from the saved exhibits with `latexmk` and pdfLaTeX. The [Python replication](scripts/py/study2.py) follows the [YouGov](scripts/Stata/survey-exp/reg-table.do) and [Texas Lyceum](scripts/Stata/tx-lyceum/reg-table.do) Stata models, including HC3 standard errors and two-sided t tests.
 
 | Published table | Question | Scored correct | Reference wording | Partisans | With controls |
 |---|---|---|---|---:|---:|
@@ -33,6 +33,12 @@ make ms
 The survey sizes in the article’s Study 2 design paragraph differ from the archived inputs. The [YouGov codebook](data/survey_exp/STAN0053_CODEBOOK.pdf) lists 2,500 records collected July 10–25, 2012. Both groups in the file received the questions. Of the 2,104 partisans, 1,688 come from the 2,000-person treatment group and 416 from the 500-person control group. The Texas file has 1,198 rows. We use its lowercase `pid` field and retain 325 Democrats and 433 Republicans. The table sample sizes match the published results. The models are unweighted and score skipped answers as incorrect.
 
 For Table 5, the gap is 9.8 percentage points under neutral wording and 21.0 with the Obama cue. The difference is 11.2 points (SE 8.8, p = .202). Adding the guessing prompt gives a change of −5.8 points relative to neutral wording (SE 8.6, p = .499).
+
+### Texas news sources
+
+In the adjusted models for Tables 4 and 5, the [Stata code](scripts/Stata/tx-lyceum/preamble.do) treats the primary news source as a single numeric control. The Texas questionnaire assigns 1 to daily newspapers, 7 to the internet and 10 to “don’t know/refused.” These numbers label categories. Swapping the numbers for newspapers and the internet changes the published model’s estimates.
+
+The [sensitivity check](tabs/texas-news-sensitivity.csv) uses separate indicators for the sources, including “other” and “don’t know/refused,” with the same 752 respondents. The adjusted change in the accuracy gap for the Obama tax cue moves from 13.30 to 14.57 percentage points (SE 9.38, p = .121). With the guessing prompt it moves from −3.67 to −3.38 points (SE 9.14, p = .712). The published results remain in the tables.
 
 ### Manuscript preparation
 

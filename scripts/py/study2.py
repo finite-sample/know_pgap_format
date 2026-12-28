@@ -61,7 +61,7 @@ def yougov():
         )
 
 
-def texas():
+def texas(*, categorical_news=False):
     data = pd.read_stata(
         DATA / "tx_lyceum/Texas Lyceum 2012 Data.dta",
         convert_categoricals=False,
@@ -73,6 +73,10 @@ def texas():
         "married children schoolm1 income edu religion race libcon gender"
     ).split()
     controls = d[["news", "agecohort"] + factors]
+    # The archived Stata model enters the source code linearly. Its labels
+    # include "Other" (9) and "Don't know/refused" (10).
+    if categorical_news:
+        factors.append("news")
     for item, arm, key, labels in [
         ("q45", d.sel03, 2, {1: "Neutral cue", 3: CUE}),
         ("q46", d.sel04, 3, {2: CUE, 3: GUESS}),
@@ -94,6 +98,46 @@ def texas():
                 correct.astype(float), d.pid.eq(1), cues, controls, factors
             )
         )
+
+
+def news_sensitivity(published):
+    """Compare the adjusted party-by-cue interactions in percentage points."""
+    rows = []
+    comparisons = {
+        "Unemployment": {
+            "Neutral cue": "Neutral vs Republican",
+            CUE: "Democratic vs Republican",
+        },
+        "Taxes": {
+            CUE: "Obama vs neutral",
+            GUESS: "Obama with guess prompt vs neutral",
+        },
+    }
+    alternate = texas(categorical_news=True)
+    for outcome, original, categorical in zip(
+        comparisons, published, alternate, strict=True
+    ):
+        for coding, models in [
+            ("Linear", original),
+            ("Categorical", categorical),
+        ]:
+            fit, n, _ = models[1]
+            for cue, comparison in comparisons[outcome].items():
+                term = PARTY + r" $\times$ " + cue
+                rows.append(
+                    {
+                        "Outcome": outcome,
+                        "Cue comparison": comparison,
+                        "News source": coding,
+                        "Respondents": n,
+                        "Gap change (points)": 100 * fit.params[term],
+                        "HC3 SE (points)": 100 * fit.bse[term],
+                        "p": fit.pvalues[term],
+                    }
+                )
+    return pd.DataFrame(rows).to_csv(
+        index=False, float_format="%.4f", lineterminator="\n"
+    )
 
 
 def coefficient(value, p):
@@ -157,6 +201,17 @@ def main():
         else:
             table.write_text(text)
         print(table.name, [n for _, n, _ in models])
+
+    sensitivity = ROOT / "tabs" / "texas-news-sensitivity.csv"
+    text = news_sensitivity([unemp, tax])
+    if args.check:
+        if sensitivity.read_text() != text:
+            raise SystemExit(
+                f"{sensitivity.name} differs from the replication"
+            )
+    else:
+        sensitivity.write_text(text)
+    print(sensitivity.name)
 
 
 if __name__ == "__main__":
