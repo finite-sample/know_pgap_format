@@ -1,3 +1,4 @@
+/res/
 .DS_Store
 ms/*.aux
 ms/*.blg
@@ -8,5 +9,3 @@ ms/*.synctex(busy)
 scripts/scripts.Rproj
 scripts/.RData
 scripts/.Rhistory
-
-/res/
