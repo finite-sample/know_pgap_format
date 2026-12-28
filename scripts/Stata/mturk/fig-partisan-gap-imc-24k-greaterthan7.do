@@ -1,6 +1,13 @@
 set more off
-import delimited $rootdir/data/turk/mturk-recoded-greaterthan7.csv, clear
+import delimited $rootdir/data/turk/mturk-recoded.csv, clear
 do ./mturk/preamble.do
+* Change the cutoff on the same respondents as in the main figure.
+foreach v of varlist $items {
+    replace `v' = (x24k_`v'_7 == "TRUE") if question_type == "24k"
+}
+replace deficit = inlist(x24k_deficit, "8", "9", "10") if question_type == "24k"
+drop avg
+egen double avg = rowmean($items)
 
 grstyle init
 grstyle set plain, 

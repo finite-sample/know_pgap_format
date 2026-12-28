@@ -1,35 +1,13 @@
-#
-# MTurk Survey Experiment
-# 
-
-# Set working directory
-# commented paths for call in the 03_mturk_analysis.R script
-#setwd(basedir)
-#setwd("misinfo_misinfo")
-
-#setwd(githubdir)
-#setwd("partisan-gaps")
-
-
-# Loading libraries
+# Study 1. From the repository root, score endorsement of the target
+# response. The separate accuracy analysis is in check-study1.R.
 library(dplyr)
-library(reshape2)
-library(goji)
-library(broom)
 
 # Read in data
 mturk <- read.csv("data/turk/mam_mturk_070917.csv", header = TRUE, stringsAsFactors = FALSE)
 
-# Preparing data for analysis
-mturk <- mturk[-c(1:2),] 
-
-# Recode consent to 1 if agree, NA otherwise
-table(mturk$consent)
-
-# 32 didn't get MTurk Code and 11 didn't finish
-table(mturk$mTurkCode == "")
-table(mturk$Finished)
-mturk <- subset(mturk, mTurkCode != "" & mturk$Finished == "True")
+mturk <- mturk[-c(1:2), ]
+mturk <- subset(mturk, mTurkCode != "" & Finished == "True")
+stopifnot(all(mturk$consent == "I agree"))
 
 # Randomization in Don't Know Pledge
 mturk$dk_pledge <- recode(mturk$pledge, "Yes" = "DK Enc", "No" = "DK Enc", .default = "DK Neutral")
@@ -65,7 +43,7 @@ mturk[, grep("X24k", names(mturk))] <- lapply(mturk[, grep("X24k", names(mturk))
 # 24k
 # -------------------
 
-# If people pick correct at 10 or 0
+# Confidence in the target response at 10 or 0
 mturk$X24k_birth_10    <- mturk$X24k_birth == 0
 mturk$X24k_religion_10 <- mturk$X24k_religion == 10
 mturk$X24k_illegal_10  <- mturk$X24k_illegal == 10
@@ -74,9 +52,9 @@ mturk$X24k_increase_10 <- mturk$X24k_increase == 0
 mturk$X24k_science_10  <- mturk$X24k_science == 10
 mturk$X24k_fraud_10    <- mturk$X24k_fraud == 10
 mturk$X24k_mmr_10      <- mturk$X24k_mmr == 10
-mturk$X24k_deficit_10  <- mturk$X24k_deficit == 0
+mturk$X24k_deficit_10  <- mturk$X24k_deficit == 10
 
-# If people pick correct > 8
+# Confidence in the target response > 8
 mturk$X24k_birth_8    <- mturk$X24k_birth < 2
 mturk$X24k_religion_8 <- mturk$X24k_religion > 8
 mturk$X24k_illegal_8  <- mturk$X24k_illegal > 8
@@ -85,9 +63,9 @@ mturk$X24k_increase_8 <- mturk$X24k_increase < 2
 mturk$X24k_science_8  <- mturk$X24k_science > 8
 mturk$X24k_fraud_8    <- mturk$X24k_fraud > 8
 mturk$X24k_mmr_8      <- mturk$X24k_mmr > 8
-mturk$X24k_deficit_8  <- mturk$X24k_deficit < 2
+mturk$X24k_deficit_8  <- mturk$X24k_deficit > 8
 
-# If people pick correct > 7
+# Confidence in the target response > 7
 mturk$X24k_birth_7    <- mturk$X24k_birth < 3
 mturk$X24k_religion_7 <- mturk$X24k_religion > 7
 mturk$X24k_illegal_7  <- mturk$X24k_illegal > 7
@@ -96,9 +74,9 @@ mturk$X24k_increase_7 <- mturk$X24k_increase < 3
 mturk$X24k_science_7  <- mturk$X24k_science > 7
 mturk$X24k_fraud_7    <- mturk$X24k_fraud > 7
 mturk$X24k_mmr_7      <- mturk$X24k_mmr > 7
-mturk$X24k_deficit_7  <- mturk$X24k_deficit < 3
+mturk$X24k_deficit_7  <- mturk$X24k_deficit > 7
 
-# If people pick correct > 5
+# Confidence in the target response > 5
 mturk$X24k_birth_5    <- mturk$X24k_birth < 5
 mturk$X24k_religion_5 <- mturk$X24k_religion > 5
 mturk$X24k_illegal_5  <- mturk$X24k_illegal > 5
@@ -107,7 +85,7 @@ mturk$X24k_increase_5 <- mturk$X24k_increase < 5
 mturk$X24k_science_5  <- mturk$X24k_science > 5
 mturk$X24k_fraud_5    <- mturk$X24k_fraud > 5
 mturk$X24k_mmr_5      <- mturk$X24k_mmr > 5
-mturk$X24k_deficit_5  <- mturk$X24k_deficit < 5
+mturk$X24k_deficit_5  <- mturk$X24k_deficit > 5
 
 
 # 14k Gold Standard
@@ -124,7 +102,7 @@ mturk$gs14k_science     <- mturk$X14k_science  ==
                            mturk$X14k_science  == "Most climate scientists believe that global warming is NOT occurring"
 mturk$gs14k_fraud       <- mturk$X14k_fraud    == "Win the majority of the legally cast votes"
 mturk$gs14k_mmr         <- mturk$X14k_mmr      == "Cause autism in children"
-mturk$gs14k_deficit     <- mturk$X14k_deficit  == "Decreased" | mturk$X14k_deficit == "Stayed about the same"
+mturk$gs14k_deficit     <- mturk$X14k_deficit  == "Increased"
 
 # IP Standard
 # ------------------------
@@ -140,7 +118,7 @@ mturk$ip_science     <- mturk$ips_science  ==
                         mturk$ips_science  == "Most climate scientists believe that global warming is not occurring"
 mturk$ip_fraud       <- mturk$ips_fraud    == "Won the majority of the legally cast votes"
 mturk$ip_mmr         <- mturk$ips_mmr      == "Causes autism in children"
-mturk$ip_deficit     <- mturk$ips_deficit  == "Decreased" | mturk$X14k_deficit == "Stayed about the same"
+mturk$ip_deficit     <- mturk$ips_deficit  == "Increased"
 
 # RW 
 # ----------------------
@@ -151,12 +129,12 @@ mturk$rws_illegal     <- mturk$rw_illegal  == "Gives illegal immigrants financia
 mturk$rws_death       <- mturk$rw_death    == "Creates government panels to make decisions about end-of-life care"
 mturk$rws_increase    <- mturk$rw_increase ==  "Increasing because of natural variation over time, such as produced the ice age" | 
                          mturk$rw_increase == "Staying about the same as they have been"
-mturk$rws_science     <- mturk$rw_science  == 
+mturk$rws_science     <- trimws(mturk$rw_science) ==
                            "Climate scientists are about equally divided about whether global warming is occurring or not" |
-                         mturk$rw_science  == "Most climate scientists believe that global warming is not occurring"
+                         trimws(mturk$rw_science) == "Most climate scientists believe that global warming is not occurring"
 mturk$rws_fraud       <- mturk$rw_fraud    == "Won the majority of the legally cast votes"
 mturk$rws_mmr         <- mturk$rw_mmr      == "Causes autism in children"
-mturk$rws_deficit     <- mturk$rw_deficit  == "Decreased" | mturk$X14k_deficit == "Stayed about the same"
+mturk$rws_deficit     <- mturk$rw_deficit  == "Increased"
 
 # FSR
 # ---------------------------
@@ -172,7 +150,7 @@ mturk$fsrs_science     <- mturk$fsr_science  ==
                           mturk$fsr_science  == "Most climate scientists believe that global warming is not occurring"
 mturk$fsrs_fraud       <- mturk$fsr_fraud    == "Win the majority of the legally cast votes"
 mturk$fsrs_mmr         <- mturk$fsr_mmr      == "Cause autism in children"
-mturk$fsrs_deficit     <- mturk$fsr_deficit  == "Decreased" | mturk$X14k_deficit == "Stayed about the same"
+mturk$fsrs_deficit     <- mturk$fsr_deficit  == "Increased"
 
 # One var. per item
 # ----------------------
@@ -230,4 +208,9 @@ mturk$deficit <- with(mturk,
                     ifelse(question_type == "FSR", fsrs_deficit,
                     ifelse(question_type == "14k", gs14k_deficit, X24k_deficit_10)))))
 
-mturk$avg <- with(mturk, rowMeans(cbind(birth, religion, illegal, death, increase, science, mmr), na.rm = T))
+# A blank confidence rating is not an endorsement. Keep the raw fields
+# intact so the answer-conditional estimate can be recovered.
+study1_items <- c("birth", "religion", "illegal", "death", "increase",
+                  "science", "fraud", "mmr", "deficit")
+mturk[study1_items] <- lapply(mturk[study1_items], function(x) !is.na(x) & x)
+mturk$avg <- rowMeans(mturk[study1_items])
