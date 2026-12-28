@@ -1,4 +1,3 @@
-use "$rootdir/data/tx_lyceum/Texas Lyceum 2012 Data.dta", clear
 do ./tx-lyceum/preamble.do
 
 // =============================================================
@@ -7,7 +6,7 @@ do ./tx-lyceum/preamble.do
 * Defining at question level
 gen congenial = (dem == 1)
 
-/* Defining unempup = dep. var. for Q45 (Unemployment)
+/* Q45 (Unemployment)
 Since the 2010 midterm elections...
 Q45a = ..., has the unemployment rate gone up, gone down, or remained the same?  Or couldn’t you say?
 Q45b = ... when Republicans regained control of the U.S. Congress, has the unemployment rate gone up, gone down, or remained the same?  Or couldn’t you say?
@@ -33,10 +32,11 @@ gen Dcue = (q45arm==3)
 // * .19
 // * inflate gap v2 = .09
 
+eststo clear
 eststo: reg unemp_correct i.congenial##(i.Neutralcue Dcue), vce(hc3)
 	local nobs: display %9.0fc `e(N)'
 	estadd local nobs "\multicolumn{1}{c}{`nobs'}"
-	estadd local demotab "\multicolumn{1}{c}{.}"
+	estadd local demotab "\multicolumn{1}{c}{No}"
 
 eststo: reg unemp_correct i.congenial##(i.Neutralcue Dcue) $demoX, vce(hc3)
 	local nobs: display %9.0fc `e(N)'
@@ -80,7 +80,7 @@ esttab,
 	) 
 ;	
 
-esttab using $tabsavedir/texas-unemp-reg-table-fragment.tex, 
+esttab using "$tabsavedir/texas-unemp-reg-table-fragment.tex",
 	cell(
       b (fmt(%9.3fc) star) 
       se(par fmt(%9.3fc))
@@ -106,8 +106,8 @@ esttab using $tabsavedir/texas-unemp-reg-table-fragment.tex,
 		1.congenial "Congenial"
 		1.Neutralcue "Neutral cue"
 		1.Dcue "Democratic cue"
-		1.congenial#1.Neutralcue "Congenial x Neutral cue"
-		1.congenial#1.Dcue "Congenial x Democratic cue"
+		1.congenial#1.Neutralcue "Congenial $\times$ Neutral cue"
+		1.congenial#1.Dcue "Congenial $\times$ Democratic cue"
 	)
 	scalar(
 		"r2 R$^2$" 
@@ -126,8 +126,7 @@ esttab using $tabsavedir/texas-unemp-reg-table-fragment.tex,
 * Defining at question level
 drop congenial Dcue Rcue Neutralcue
 
-/* Defining fedtaxup = dep. var. for Q46 (Fed taxes)
-Since the 2010 midterm elections...
+/* Q46 (Federal taxes)
 Q46a = Since January 2009, have federal taxes increased, decreased, or remained the same.
 Q46b = Since Barack Obama took office, have federal taxes increased, decreased, or remained the same.
 Q46C = Based on what you have heard, since Barack Obama took office, have federal taxes increased, decreased, or remained the same.
@@ -157,7 +156,7 @@ eststo clear
 eststo: reg fedtax_correct i.congenial##i.(Dcue Dcue_guess), vce(hc3)
 	local nobs: display %9.0fc `e(N)'
 	estadd local nobs "\multicolumn{1}{c}{`nobs'}"
-	estadd local demotab "\multicolumn{1}{c}{.}"
+	estadd local demotab "\multicolumn{1}{c}{No}"
 	test 1.congenial#1.Dcue = 1.congenial#1.Dcue_guess
 eststo: reg fedtax_correct i.congenial##(Dcue Dcue_guess) $demoX, vce(hc3)
 	local nobs: display %9.0fc `e(N)'
@@ -202,7 +201,7 @@ esttab,
 	) 
 ;	
 
-esttab using $tabsavedir/texas-fedtax-reg-table-fragment.tex, 
+esttab using "$tabsavedir/texas-fedtax-reg-table-fragment.tex",
 	cell(
       b (fmt(%9.3fc) star) 
       se(par fmt(%9.3fc))
@@ -228,8 +227,8 @@ esttab using $tabsavedir/texas-fedtax-reg-table-fragment.tex,
 		1.congenial "Congenial"
 		1.Dcue "Democratic cue"
 		1.Dcue_guess "Democratic cue w/ guess cue"
-		1.congenial#1.Dcue "Congenial x Democratic cue"
-		1.congenial#1.Dcue_guess "Congenial x Democratic cue w/ guess cue"		
+		1.congenial#1.Dcue "Congenial $\times$ Democratic cue"
+		1.congenial#1.Dcue_guess "Congenial $\times$ Democratic cue w/ guess cue"
 	)
 	scalar(
 		"r2 R$^2$" 

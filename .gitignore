@@ -8,3 +8,6 @@ ms/*.synctex(busy)
 scripts/scripts.Rproj
 scripts/.RData
 scripts/.Rhistory
+ms/*.bbl
+ms/*.fdb_latexmk
+ms/*.fls

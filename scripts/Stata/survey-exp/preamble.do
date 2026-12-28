@@ -1,5 +1,5 @@
 **** Basic prep of data
-import delimited D:/partisan-gaps/data/survey_exp/selex.csv, clear
+import delimited "$rootdir/data/survey_exp/selex.csv", clear
 
 gen rep = (pid2=="Republican")
 gen dem = (pid2=="Democrat")

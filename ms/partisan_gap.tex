@@ -11,6 +11,8 @@
 \definecolor{bluish}{rgb}{0.05,0.05,0.85}
 
 \usepackage[margin=1in]{geometry}
+\usepackage{setspace} % Permits line spacing control. Options are:
+\usepackage{footmisc}
 \usepackage[linkcolor=blue,
             colorlinks=true,
             urlcolor=blue,
@@ -32,7 +34,6 @@
 \usepackage{amsxtra}
 \usepackage{verbatim}
 \setcitestyle{round,semicolon,aysep={},yysep={;}}
-\usepackage{setspace} % Permits line spacing control. Options are:
 %\doublespacing
 %\onehalfspace
 \usepackage{sectsty}    % Permits control of section header styles
@@ -58,7 +59,6 @@
 
 \makeatother
 
-\usepackage{footmisc}
 \setlength{\footnotesep}{\baselineskip}
 \makeatother
 \renewcommand{\footnotelayout}{\normalsize \doublespacing}
@@ -261,7 +261,7 @@ In Study 2, we investigate the impact of partisan priming. We test it by manipul
 
 \subsection*{Research Design and Data}\label{subsec:data2}
 
-To answer the question, we leverage data from two surveys: a national survey conducted by YouGov (Study 2), and a telephone survey in Texas (Study 3). The YouGov survey includes data from 2,000 respondents who were interviewed between July 10th and 12th, 2012. The Texas survey has data from 1,003 respondents who were interviewed between September 10th and 21st, 2012.
+To answer the question, we leverage data from a national survey conducted by YouGov and a telephone survey in Texas. The YouGov file contains 2,500 records from July 10--25, 2012, and the Texas Lyceum file contains 1,198 records from September 2012. We analyze the 2,104 YouGov and 758 Texas Lyceum respondents who identified as Democrats or Republicans. The data are unweighted.
 
 In the YouGov survey, we asked respondents two retrospective economic evaluation questions: unemployment and the budget deficit. To manipulate congeniality, we randomly inserted a Republican or a Democratic cue into the question stem. In particular, we asked the following two questions:
 
@@ -280,11 +280,12 @@ We made two more changes to the second and final question on the Texas survey. F
 
 \subsection*{Study 2: YouGov Results}\label{subsec:yougov_results}
 
-We estimate the impact of partisan cues by regressing whether the response is correct or not on the partisan congeniality of the cue. We code the cue as congenial if it increases the probability that the respondent would get the right correct by using partisan reasoning. For instance, if the right answer is that the objective conditions over some time period became worse, then highlighting that the opposing party controlled Congress during that time would be a congenial cue.
+We estimate the impact of partisan cues on the partisan gap by regressing whether the response is correct on party, the cue, and their interaction. The correct answer is congenial to Democrats on both questions. We code $\text{Congenial}_i$ as one for Democrats and zero for Republicans, and $\text{Dem. cue}_i$ as one for the Democratic cue and zero for the Republican cue.
 
 \begin{equation}\label{eq:pgap-yougov}
-\text{Correct}_{i} = \alpha + \beta (Congenial \; Cue)_i  +\varepsilon_{i},
+\text{Correct}_i = \alpha + \beta\,\text{Congenial}_i + \gamma\,\text{Dem. cue}_i + \delta\,\text{Congenial}_i \times \text{Dem. cue}_i + \varepsilon_i.
 \end{equation}
+Here, $\beta$ is the Democratic minus Republican gap in the proportion correct under the Republican cue, and $\delta$ is the change in that gap under the Democratic cue.
 
 % partisan-gaps/scripts/Stata/survey-exp/reg-table.do
 \begin{table}[t] \centering \normalsize \setlength\tabcolsep{0 pt} \setlength{\defaultaddspace}{0pt}
@@ -292,76 +293,43 @@ We estimate the impact of partisan cues by regressing whether the response is co
     \caption{The Impact of Partisan Cues on Partisan Gaps (YouGov)}
     \label{tab:partisangaps-yougov}
     \begin{adjustbox}{max width=\textwidth}
-        \begin{tabular}{@{\hspace{0\tabcolsep}}l*{6}{D{.}{.}{-1}}@{\hspace{0\tabcolsep}}}
+        \begin{tabular}{@{\hspace{0\tabcolsep}}l*{4}{D{.}{.}{-1}}@{\hspace{0\tabcolsep}}}
             \toprule
             % https://tex.stackexchange.com/questions/567985/problems-with-inputtable-tex-hline-after-2020-fall-latex-release
-            &\multicolumn{2}{c}{Unemployment has gone up}&\multicolumn{2}{c}{Deficit has gone up}\\
+            &\multicolumn{2}{c}{Unemployment has gone down}&\multicolumn{2}{c}{Deficit has gone down}\\
             \cmidrule(lr){2-3}\cmidrule(l){4-5} 
             \input ../tabs/yougov-reg-table-fragment.tex
             \bottomrule
         \end{tabular}
     \end{adjustbox}
-    \caption*{\footnotesize Dependent variables indicate whether or not the respondent chose the correct answer. Demographic controls include age cohort, gender, education level, marital status, employment status, news interest, family income, and race. Standard errors are heteroskedasticity-robust. 
+    \caption*{\footnotesize Dependent variables indicate whether or not the respondent chose the correct answer. Demographic controls include age cohort, gender, education level, marital status, employment status, news interest, family income, and race. Standard errors are heteroskedasticity-robust. P-values are in square brackets.
         All models are linear probability models. 
         Significance levels: + 0.1 * 0.05 ** 0.01 *** 0.001.}
 \end{table}
 
-% partisan-gaps/scripts/Stata/survey-exp/unemp-barplots.do
-% partisan-gaps/scripts/Stata/survey-exp/deficit-barplots.do
-
-\begin{figure}[t]
-    \caption{Partisan Gap by Treatment Arm (YouGov)}    
-    \centering
-    \begin{subfigure}{.495\textwidth}\centering
-        \includegraphics[width=\textwidth]{../figs/yougov-unemp-congenialcue.pdf}
-        \caption{Unemployment}
-    \end{subfigure}
-    \hfil
-    \begin{subfigure}{.495\textwidth}\centering
-        \includegraphics[width=\textwidth]{../figs/yougov-deficit-congenialcue.pdf}
-        \caption{Budget deficit}
-    \end{subfigure} 
-    \caption*{\footnotesize Bars indicate the predicted percent of correct answers as reported in \cref{tab:partisangaps-yougov} (columns (1) and (4)).  
-        Capped vertical bars indicate 95\% confidence intervals.
-    }
-    \label{fig:yougov-reg}
-\end{figure}
-
-\cref{fig:yougov-reg} plots the results. As Panel (a) of \cref{fig:yougov-reg} illustrates, showing a congenial cue instead of an uncongenial one causes the probability of the correct response on the unemployment question to increase by 14 percentage points ($p < 0.001$, reported in \cref{tab:partisangaps-yougov}). Panel (b) of \cref{fig:yougov-reg} shows that this effect is not unique to the unemployment question. On the budget deficit question, the difference is 18 percentage points ($p<0.001$). Partisans are therefore more likely to respond correctly to a survey question when there is a partisan cue in the question stem that frames the right answer as congenial to the party.
+\cref{tab:partisangaps-yougov} reports the results. Compared to the Republican cue, the Democratic cue widens the partisan gap by 15.5 percentage points on unemployment ($p < .001$, column 1) and 6.7 points on the budget deficit ($p = .002$, column 3). The adjusted estimates are similar.
 
 \subsection*{Study 2: Texas Lyceum Results}\label{subsec:txlyceum_results}
 
-% partisan-gaps/scripts/Stata/tx-lyceum/unemp-barplot.do
-\begin{figure}[!t]
-    \centering
-    \caption{Partisan Gap on Unemployment by Treatment Arm (Texas Lyceum)}
-    \includegraphics[width=.55\textwidth]{../figs/texas-unemp-congenialcue.pdf}
-    \label{fig:partisangaps-texas-unemp}
-    \caption*{\footnotesize 
-        Bars indicate the predicted percent of responses saying that unemployment has gone up (correct response) as reported in column (1) of \cref{tab:partisangaps-texas-unemp}.  
-        Capped vertical bars indicate 95\% confidence intervals.
-    }
-\end{figure}
-
-We supplement our results with the Texas Lyceum survey. As \cref{fig:partisangaps-texas-unemp} shows, on the unemployment question, the pattern we saw on YouGov still holds when we include a neutral cue. Compared to respondents who received a neutral cue, respondents who received an uncongenial cue were 17 percentage points less likely to get the correct answer ($p<0.001$). While respondents who received a congenial cue were 8 percentage points more likely to get the correct answer ($p<0.1$). These results are tabulated in \cref{tab:partisangaps-texas-unemp}.
+We supplement our results with the Texas Lyceum survey. On the unemployment question, the pattern we saw on YouGov still holds when we include a neutral cue. Compared to the Republican cue, the Democratic cue widens the partisan gap by 19.6 percentage points ($p = .013$), and the neutral cue widens it by 7.2 points ($p = .356$). These results are tabulated in \cref{tab:partisangaps-texas-unemp}.
 
 % partisan-gaps/scripts/Stata/tx-lyceum/reg-table.do
 \begin{table}[t] \centering \normalsize \setlength\tabcolsep{6 pt} \setlength{\defaultaddspace}{0pt}
     \def\sym#1{\ifmmode^{#1}\else\(^{#1}\)\fi}
-    \caption{Partisan Gap on Unemployment by Treatment Arm (Texas Lyceum)}
+    \caption{Impact of Partisan Cues on Proportion Correct on Unemployment (Texas Lyceum)}
     \label{tab:partisangaps-texas-unemp}
     \begin{adjustbox}{max width=\textwidth}
-        \begin{tabular}{@{\hspace{0\tabcolsep}}l*{3}{D{.}{.}{-1}}@{\hspace{0\tabcolsep}}}
+        \begin{tabular}{@{\hspace{0\tabcolsep}}l*{2}{D{.}{.}{-1}}@{\hspace{0\tabcolsep}}}
             \toprule
             % https://tex.stackexchange.com/questions/567985/problems-with-inputtable-tex-hline-after-2020-fall-latex-release
-            &\multicolumn{3}{c}{Unemployment has gone up}\\
-            \cmidrule(l){2-4}
+            &\multicolumn{2}{c}{Unemployment has gone down}\\
+            \cmidrule(l){2-3}
             \input ../tabs/texas-unemp-reg-table-fragment.tex
             \bottomrule
         \end{tabular}
     \end{adjustbox}
-    \caption*{\footnotesize The Dependent variable is whether or not the respondent got the answer correct.  
-        Demographic controls include age cohort, gender, education level, marital status, number of children, children's school enrollment, family income, religion, liberalism/conservatism, and race. Standard errors are heteroskedasticity-robust. 
+    \caption*{\footnotesize The dependent variable is whether or not the respondent got the answer correct.
+        Demographic controls include primary news source (codes 1--10 entered linearly), age cohort, gender, education level, marital status, number of children, children's school enrollment, family income, religion, liberalism/conservatism, and race. Standard errors are heteroskedasticity-robust. P-values are in square brackets.
         All models are linear probability models. 
         Significance levels: + 0.1 * 0.05 ** 0.01 *** 0.001.}
 \end{table}
@@ -369,24 +337,24 @@ We supplement our results with the Texas Lyceum survey. As \cref{fig:partisangap
 % partisan-gaps/scripts/Stata/tx-lyceum/reg-table.do
 \begin{table}[t] \centering \normalsize \setlength\tabcolsep{6 pt} \setlength{\defaultaddspace}{0pt}
     \def\sym#1{\ifmmode^{#1}\else\(^{#1}\)\fi}
-    \caption{Impact of Various Treatments on Partisan Gap on Federal Taxes (Texas Lyceum)}
+    \caption{Impact of Partisan Cues and Guessing-Encouraging Wording on Proportion Correct on Federal Taxes (Texas Lyceum)}
     \label{tab:partisangaps-texas-fedtax}
     \begin{adjustbox}{max width=\textwidth}
-        \begin{tabular}{@{\hspace{0\tabcolsep}}l*{4}{D{.}{.}{-1}}@{\hspace{0\tabcolsep}}}
+        \begin{tabular}{@{\hspace{0\tabcolsep}}l*{2}{D{.}{.}{-1}}@{\hspace{0\tabcolsep}}}
             \toprule
             % https://tex.stackexchange.com/questions/567985/problems-with-inputtable-tex-hline-after-2020-fall-latex-release
-            &\multicolumn{2}{c}{Responded ``Gone up''}&\multicolumn{2}{c}{Responded ``Don't Know''}\\
-            \cmidrule(lr){2-3}\cmidrule(l){4-5} 
+            &\multicolumn{2}{c}{Federal taxes remained the same}\\
+            \cmidrule(l){2-3}
             \input ../tabs/texas-fedtax-reg-table-fragment.tex
             \bottomrule
         \end{tabular}
     \end{adjustbox}
-    \caption*{\footnotesize The dependent variable is whether or not the respondent got the answer correct. Demographic controls include age cohort, gender, education level, marital status, number of children, children's school enrollment, family income, religion, liberalism/conservatism, and race. Standard errors are heteroskedasticity-robust. 
+    \caption*{\footnotesize The dependent variable is whether or not the respondent got the answer correct. Demographic controls include primary news source (codes 1--10 entered linearly), age cohort, gender, education level, marital status, number of children, children's school enrollment, family income, religion, liberalism/conservatism, and race. Standard errors are heteroskedasticity-robust. P-values are in square brackets.
         All models are linear probability models. 
         Significance levels: + 0.1 * 0.05 ** 0.01 *** 0.001.}
 \end{table}
 
-Finally, we examine the federal tax rate question in the Texas Lyceum survey. As \cref{tab:partisangaps-texas-fedtax} shows, randomly receiving a congenial cue leads to a 21.5 percentage points increase in the chance of getting the answer right compared to the neutral cue condition ($p<0.001$). On the other hand, an uncongenial cue leads to a 29.8 percent lower chance ($p<0.001$). We also estimate how the cue that encourages guessing affects the ``Don't Know'' response rate. Including a substantive response encouraging cue does not have a stark effect. Overall, results from Studies 2 and 3 show that partisan cues dramatically affect the size of partisan gaps. If partisan gaps only reflected partisans' existing stores of knowledge, the gaps would be unresponsive to these cues. Thus, the data show that the partisan gap in the presence of partisan cues is upwardly biased.    
+Finally, we examine the federal tax rate question in the Texas Lyceum survey. We score the response ``remained the same'' as correct. As \cref{tab:partisangaps-texas-fedtax} shows, compared to the neutral cue, the estimated partisan gap widens by 11.2 percentage points with the Democratic cue ($p = .202$) and narrows by 5.8 points when the cue also encourages guessing ($p = .499$). Both estimates are imprecise.
 
 \section*{Study 3: The Effect of the Scoring Method on Partisan Gaps} \label{sec:confidence_coding}
 
