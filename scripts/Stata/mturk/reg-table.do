@@ -158,7 +158,7 @@ coefplot,
 	graphregion(color(white) lc(white) lw(medium) margin(0 0 0 0)) 
 	xlabel(,val noticks labsize(medlarge))
 	plotregion(margin(10 10 0 0))
-	ytitle("Predicted proportion of correct responses" "when congenial", size(large))
+	ytitle("Predicted share endorsing the target response" "among Republicans", size(large))
 	name(congenial)
 ;
 graph export $figsavedir/mturk-ida-cud-fsr-imc-congenial.pdf, replace;
@@ -190,7 +190,7 @@ coefplot,
 	graphregion(color(white) lc(white) lw(medium) margin(0 0 0 0)) 
 	xlabel(,val noticks labsize(medlarge))
 	plotregion(margin(10 10 0 0))
-	ytitle("Predicted proportion of correct responses" "when not* congenial", size(large))
+	ytitle("Predicted share endorsing the target response" "among Democrats", size(large))
 	name(uncongenial)
 ;
 graph export $figsavedir/mturk-ida-cud-fsr-imc-uncongenial.pdf, replace;

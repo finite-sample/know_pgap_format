@@ -21,7 +21,9 @@ foreach item_type in $items {
 
 	mat coefmat = e(b)
 	mat list coefmat
-	local baseline = coefmat[1, 2] /* 1.congenial */
+	local baseline = _b[1.rep]
+    quietly lincom 1.rep + 1.rep#1.ccd
+    local ccd_se = r(se)
 
 	preserve
 	regsave
@@ -34,7 +36,8 @@ foreach item_type in $items {
 	label var est "Original reg estimate (before adding back to baseline)"
 	replace coef = `baseline' + coef if var!="1.rep"
 
-	* Construct CI
+	* The CCD bar plots a sum, not the interaction alone.
+    replace stderr = `ccd_se' if var=="1.rep#1.ccd"
 	gen uci = coef + 1.96 * stderr
 	gen lci = coef - 1.96 * stderr
 	// replace uci = 0 if var=="_cons"
@@ -95,7 +98,9 @@ foreach item_type in $items {
 
 	mat coefmat = e(b)
 	mat list coefmat
-	local baseline = coefmat[1, 2] /* 1.congenial */
+	local baseline = _b[1.rep]
+    quietly lincom 1.rep + 1.rep#1.ccd
+    local ccd_se = r(se)
 
 	regsave
 	drop if var=="_cons"
@@ -107,7 +112,8 @@ foreach item_type in $items {
 	label var est "Original reg estimate (before adding back to baseline)"
 	replace coef = `baseline' + coef if var!="1.rep"
 
-	* Construct CI
+	* The CCD bar plots a sum, not the interaction alone.
+    replace stderr = `ccd_se' if var=="1.rep#1.ccd"
 	gen uci = coef + 1.96 * stderr
 	gen lci = coef - 1.96 * stderr
 	// replace uci = 0 if var=="_cons"
@@ -170,7 +176,9 @@ foreach item_type in $items {
 
 	mat coefmat = e(b)
 	mat list coefmat
-	local baseline = coefmat[1, 2] /* 1.congenial */
+	local baseline = _b[1.rep]
+    quietly lincom 1.rep + 1.rep#1.ccd
+    local ccd_se = r(se)
 
 	regsave
 	drop if var=="_cons"
@@ -182,7 +190,8 @@ foreach item_type in $items {
 	label var est "Original reg estimate (before adding back to baseline)"
 	replace coef = `baseline' + coef if var!="1.rep"
 
-	* Construct CI
+	* The CCD bar plots a sum, not the interaction alone.
+    replace stderr = `ccd_se' if var=="1.rep#1.ccd"
 	gen uci = coef + 1.96 * stderr
 	gen lci = coef - 1.96 * stderr
 	// replace uci = 0 if var=="_cons"
@@ -243,7 +252,9 @@ foreach item_type in $items {
 
 	mat coefmat = e(b)
 	mat list coefmat
-	local baseline = coefmat[1, 2] /* 1.congenial */
+	local baseline = _b[1.rep]
+    quietly lincom 1.rep + 1.rep#1.ccd
+    local ccd_se = r(se)
 
 	regsave
 	drop if var=="_cons"
@@ -255,7 +266,8 @@ foreach item_type in $items {
 	label var est "Original reg estimate (before adding back to baseline)"
 	replace coef = `baseline' + coef if var!="1.rep"
 
-	* Construct CI
+	* The CCD bar plots a sum, not the interaction alone.
+    replace stderr = `ccd_se' if var=="1.rep#1.ccd"
 	gen uci = coef + 1.96 * stderr
 	gen lci = coef - 1.96 * stderr
 	// replace uci = 0 if var=="_cons"
@@ -316,7 +328,9 @@ foreach item_type in $items {
 
 	mat coefmat = e(b)
 	mat list coefmat
-	local baseline = coefmat[1, 2] /* 1.congenial */
+	local baseline = _b[1.rep]
+    quietly lincom 1.rep + 1.rep#1.ccd
+    local ccd_se = r(se)
 
 	regsave
 	drop if var=="_cons"
@@ -328,7 +342,8 @@ foreach item_type in $items {
 	label var est "Original reg estimate (before adding back to baseline)"
 	replace coef = `baseline' + coef if var!="1.rep"
 
-	* Construct CI
+	* The CCD bar plots a sum, not the interaction alone.
+    replace stderr = `ccd_se' if var=="1.rep#1.ccd"
 	gen uci = coef + 1.96 * stderr
 	gen lci = coef - 1.96 * stderr
 	// replace uci = 0 if var=="_cons"

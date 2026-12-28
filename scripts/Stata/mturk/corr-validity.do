@@ -109,7 +109,7 @@ foreach qtype in ips rw fsr x14k {
 
 * 9 deficit
 local _stem "deficit"
-local _correct = "increased"
+local _correct = "decreased"
 foreach qtype in ips rw fsr x14k {
 	local _correct_indicator c`_stem'_`qtype'
 	local _original_response `qtype'_`_stem'
@@ -171,14 +171,14 @@ gen double `_correct_indicator' = (x24k_`_stem'=="0") if x24k_`_stem'!="NA"
 local _stem "deficit"
 local _correct_indicator c`_stem'_x24k
 cap drop `_correct_indicator' 
-gen double `_correct_indicator' = (x24k_`_stem'=="10") if x24k_`_stem'!="NA"
+gen double `_correct_indicator' = (x24k_`_stem'=="0") if x24k_`_stem'!="NA"
 
 
 // =================================================================================
 // Tally totals by the 5 question types
 foreach qtype in ips rw fsr x14k x24k {
 	cap drop cavg_`qtype'
-	egen double cavg_`qtype' = rowtotal(cbirth_`qtype' creligion_`qtype' cillegal_`qtype' cdeath_`qtype' cincrease_`qtype' cscience_`qtype' cfraud_`qtype' cmmr_`qtype' cdeficit_`qtype') if ~missing(cbirth_`qtype')
+	egen double cavg_`qtype' = rowtotal(cbirth_`qtype' creligion_`qtype' cillegal_`qtype' cdeath_`qtype' cincrease_`qtype' cscience_`qtype' cfraud_`qtype' cmmr_`qtype' cdeficit_`qtype') if lower(question_type) == subinstr("`qtype'", "x", "", 1)
 	replace cavg_`qtype' = cavg_`qtype'/9
 }
 

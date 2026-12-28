@@ -8,3 +8,5 @@ ms/*.synctex(busy)
 scripts/scripts.Rproj
 scripts/.RData
 scripts/.Rhistory
+
+/res/
