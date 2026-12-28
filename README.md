@@ -11,10 +11,32 @@ Archived replication data: [Harvard Dataverse](https://doi.org/10.7910/DVN/KNN0G
   <img width="100%" src="figs/partisan-gap-by-item-arm.png">
 </p>
 
-### Manuscript preparation
-The Overleaf repository for the manuscript is linked to its own [GitHub repository](https://github.com/LSYS/overleaf-partisan-gap) and included as a Git submodule in this repository. See  `./overleaf-partisan-gap/`. When cloning or pulling this repo, the submodule metadata (via `.gitsubmodules`) and the folder for the manuscript submodule are included. However, the actual contents of the manuscript are not included. To get the contents, `cd` into `overleaf-partisan-gap/` submodule folder, do a `git submodule init` and then `git submodule update`.
+### Reproduce Study 2 (Tables 3–5)
 
-The `./Makefile` includes a recipe to update all [output](#output-of-scripts) of scripts into the `./overleaf-partisan-gap/` submodule folder. Type `make update` to do so. The `./overleaf-partisan-gap/` repository also includes a Makefile to compile the manuscript in LaTeX and clean up auxiliary files using `latexmk`. Type `make ms` from `./overleaf-partisan-gap/` to compile the [manuscript](https://github.com/LSYS/overleaf-partisan-gap/blob/main/ms/partisan_gap.pdf).
+The [published article](https://doi.org/10.1093/poq/nfaf044) reports how survey wording changes the Democratic minus Republican gap in the share answering correctly. Run these commands from the repository root in a Python environment with pandas and statsmodels. The replication uses only the two survey files in this repository.
+
+```sh
+python3 -m pip install pandas statsmodels
+make check-study2
+make study2
+make ms
+```
+
+`make check-study2` refits all eight models and checks the TeX tables without writing files. `make study2` regenerates the fragments. `make ms` compiles the [local author draft](ms/partisan_gap.pdf) from the saved exhibits with `latexmk` and pdfLaTeX. The [Python replication](scripts/py/study2.py) follows the [YouGov](scripts/Stata/survey-exp/reg-table.do) and [Texas Lyceum](scripts/Stata/tx-lyceum/reg-table.do) Stata models, including HC3 standard errors and two-sided t tests.
+
+| Published table | Question | Scored correct | Reference wording | Partisans | With controls |
+|---|---|---|---|---:|---:|
+| [3](tabs/yougov-reg-table-fragment.tex) | YouGov unemployment and deficit | Gone down | Republican cue | 2,104 | 2,066 |
+| [4](tabs/texas-unemp-reg-table-fragment.tex) | Texas unemployment | Gone down | Republican cue | 758 | 752 |
+| [5](tabs/texas-fedtax-reg-table-fragment.tex) | Texas federal taxes | Remained the same | No cue | 758 | 752 |
+
+The survey sizes in the article’s Study 2 design paragraph differ from the archived inputs. The [YouGov codebook](data/survey_exp/STAN0053_CODEBOOK.pdf) lists 2,500 records collected July 10–25, 2012. Both groups in the file received the questions. Of the 2,104 partisans, 1,688 come from the 2,000-person treatment group and 416 from the 500-person control group. The Texas file has 1,198 rows. We use its lowercase `pid` field and retain 325 Democrats and 433 Republicans. The table sample sizes match the published results. The models are unweighted and score skipped answers as incorrect.
+
+For Table 5, the gap is 9.8 percentage points under neutral wording and 21.0 with the Obama cue. The difference is 11.2 points (SE 8.8, p = .202). Adding the guessing prompt gives a change of −5.8 points relative to neutral wording (SE 8.6, p = .499).
+
+### Manuscript preparation
+
+The local draft predates the journal version. The optional [Overleaf submodule](https://github.com/LSYS/overleaf-partisan-gap) requires separate access. Collaborators can run `git submodule update --init overleaf-partisan-gap` from the repository root. `make update` copies the local tables and figures into that working tree, overwriting files with the same names.
 
 ### Output of scripts
 See [here](tabs/) for the tables (TeX) and [here](figs/) for the figures (pdf, png).
@@ -22,13 +44,13 @@ See [here](tabs/) for the tables (TeX) and [here](figs/) for the figures (pdf, p
 ### Key data
 * [Study 1 (MTurk sample 1)](data/turk/mturk-recoded.csv)
 * [Study 2 (YouGov)](data/survey_exp/selex.csv)
-* [Study 3 (Texas Lyceum)](data/tx_lyceum/Texas%20Lyceum%202012%20Data.dta)
-* [Study 4 (MTurk sample 2)](data/mturk_hk/mturk_hk_relative_scoring_MC.csv)
+* [Study 2 (Texas Lyceum)](data/tx_lyceum/Texas%20Lyceum%202012%20Data.dta)
+* [Study 3 (MTurk sample 2)](data/mturk_hk/mturk_hk_relative_scoring_MC.csv)
 
 ### Scripts organization and replication
 All scripts (R, Stata, Python) are in [`scripts/`](./scripts). The scripts to prepare the raw data for downstream analyses are mainly in R. See for example the [R script](scripts/02_mturk_recode.R) to output the data required for Study 1 (MTurk sample 1) analyses. See [here](#key-data) for key data files. 
 
-The Stata scripts are in `scripts/Stata/`. Each of the four studies has its own subfolder with the relevant `do` files. But the master `do` file is always [`partisan-gaps.do`](./scripts/Stata/partisan-gaps.do). An `ado/` folder stores some of the custom Stata programs used in the scripts. The `makefile` in the `scripts/Stata/` provides a recipe to make the Stata output.
+The Stata scripts are in `scripts/Stata/`. Each of the four samples has its own subfolder with the relevant `do` files. But the master `do` file is always [`partisan-gaps.do`](./scripts/Stata/partisan-gaps.do). An `ado/` folder stores some of the custom Stata programs used in the scripts. The `makefile` in the `scripts/Stata/` provides a recipe to make the Stata output.
 
 Structure of `scripts/Stata/` folder
 <details open><summary><b>Collapse/expand</b></summary><p>
@@ -75,9 +97,9 @@ Structure of `scripts/Stata/` folder
 
 The `scripts/Stata/partisan-gaps.do` do file is the master `do` file to generate the [tables](./tabs) and [figures](./figs/). In addition to (i) reproducing the key tables and figures, the `partisan-gaps.do` master file also (ii) takes care of handling requirements using the Stata SSC packages enumerated in the [`stata-requirements.txt`](scripts/Stata/stata-requirements.txt) file and the [`setup.ado`](scripts/Stata/ado/setup.ado) file, (iii) times the runtime of the script, and (iv) log the output to the [`partisan-gaps-log.txt`](./scripts/Stata/partisan-gaps-log.txt) log file.
 
-To `make` the Stata output, `cd` to `scripts/Stata/` and type `make all`. The path to the Stata executable is defined in the `STATA_PATH` variable in the [`makefile`](./scripts/Stata/Makefile). Change the path as required. Alternatively, run `partisan-gaps.do` from Stata to generate all output. The path to the project is defined in [`local rootdir D:/partisan-gaps`](https://github.com/finite-sample/know_pgap_format/blob/6087c4bcb5feac94057bdbe6dd5f6fdffd0249f2/scripts/Stata/partisan-gaps.do#L11) in the preamble. Change this as required. Making all the Stata output should take not much longer than a couple of minutes.
+To `make` the Stata output, `cd` to `scripts/Stata/` and type `make all`. The path to the Stata executable is defined in the `STATA_PATH` variable in the [`makefile`](./scripts/Stata/Makefile). Change the path as required. Alternatively, run `partisan-gaps.do` from Stata to generate all output. The path to the project is defined in [`global rootdir D:/partisan-gaps`](https://github.com/finite-sample/know_pgap_format/blob/6087c4bcb5feac94057bdbe6dd5f6fdffd0249f2/scripts/Stata/partisan-gaps.do#L11) in the preamble. Change this as required. Making all the Stata output should take not much longer than a couple of minutes.
 
-Python, via Jupyter notebooks, is used only to produce the balance of covariates tests for Study 1 (MTurk sample 1) and to inspect data. These are in `scripts/py/`. The `makefile` in the path runs both notebooks and outputs the balance tests figures with `make all` (relies on the [`runpynb`](https://github.com/lsys/runpynb) and the [`forestplot`](https://github.com/lsys/forestplot) utilities). Making the Python output should take only a minute or so.
+The Jupyter notebooks produce the covariate balance tests for Study 1 (MTurk sample 1) and inspect the data. These are in `scripts/py/`. The `makefile` in the path runs both notebooks and outputs the balance tests figures with `make all` (relies on the [`runpynb`](https://github.com/lsys/runpynb) and the [`forestplot`](https://github.com/lsys/forestplot) utilities). Making the Python output should take only a minute or so.
 
 The total time to `make` all output should take only a few minutes.
 

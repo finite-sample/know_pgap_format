@@ -1,12 +1,10 @@
-import delimited $rootdir/data/survey_exp/selex.csv, clear
 do ./survey-exp/preamble.do
-drop if ind==1
 
 eststo clear
 eststo: reg unemp_correct i.congenial##i.Dcue, vce(hc3)
 	local nobs: display %9.0fc `e(N)'
 	estadd local nobs "\multicolumn{1}{c}{`nobs'}"
-	estadd local demotab "\multicolumn{1}{c}{.}"
+	estadd local demotab "\multicolumn{1}{c}{No}"
 
 eststo: reg unemp_correct i.congenial##i.Dcue $demoX, vce(hc3)
 	local nobs: display %9.0fc `e(N)'
@@ -17,7 +15,7 @@ eststo: reg unemp_correct i.congenial##i.Dcue $demoX, vce(hc3)
 eststo: reg deficit_correct i.congenial##i.Dcue, vce(hc3)
 	local nobs: display %9.0fc `e(N)'
 	estadd local nobs "\multicolumn{1}{c}{`nobs'}"
-	estadd local demotab "\multicolumn{1}{c}{.}"
+	estadd local demotab "\multicolumn{1}{c}{No}"
 
 eststo: reg deficit_correct i.congenial##i.Dcue $demoX, vce(hc3)
 	local nobs: display %9.0fc `e(N)'
@@ -58,7 +56,7 @@ esttab,
 	// title("Dep. var. is 1(response is congenial)")
 ;	
 
-esttab using $tabsavedir/yougov-reg-table-fragment.tex, 
+esttab using "$tabsavedir/yougov-reg-table-fragment.tex",
 	cell(
       b (fmt(%9.3fc) star) 
       se(par fmt(%9.3fc))
